@@ -8,17 +8,17 @@ including empty-data, permission and phone-width cases.
 ## Phase 1 — Foundation
 - [x] Inspect context: no prior production repo; prototype validated the workflow
 - [x] Architecture and database schema (this snapshot)
-- [ ] Scaffold Next.js app, CI, lint/typecheck/test scripts
+- [x] Scaffold Next.js app with lint/typecheck/test scripts (CI workflow pending)
 - [ ] Authentication and five roles, server-enforced
-- [ ] Navigation shell, dashboard with honest empty states, EN/FR/AR + RTL
+- [x] Navigation shell, dashboard with honest empty states, EN/FR/AR + RTL
 
 ## Phase 2 — Field data
 - [x] Prototype: farm registry, survey forms, evidence rules, photo upload,
       offline queue, CSV import/export
-- [ ] Production farm registry and field survey (incl. offshoot/manure/
-      planting-material origin questions)
-- [ ] Evidence verification with identification-method requirement
-      (adult fore-tibia morphology/photo, rearing to adult, or COI)
+- [~] Farm registry and field survey scaffolded (incl. offshoot/manure/
+      planting-material origin questions); localStorage until PostGIS API lands
+- [~] Evidence verification with identification-method requirement
+      scaffolded and unit-tested; server enforcement with the API batch
 - [ ] Secure photo storage; offline sync with idempotent submissions
 - [ ] CSV import/export with provenance columns
 
@@ -26,7 +26,8 @@ including empty-data, permission and phone-width cases.
 - [x] Prototype: wilaya borders (58, OCHA/HDX), El Oued commune polygons (22)
       with 2012–2024 year slider, literature points, markets layer,
       surveillance-priority tiers, GeoJSON export
-- [ ] Production Leaflet map with the same layers and precision rules
+- [~] Production Leaflet map scaffolded (literature/farm layers, markets
+      list); wilaya/commune border polygons are a follow-up
 - [ ] Filters (date, evidence, commune), farm history, permitted-data export
 
 ## Phase 4 — Scientific analysis
