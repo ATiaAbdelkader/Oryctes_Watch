@@ -34,7 +34,11 @@ static dashboard.
   evidence-rule enforcement and tests. Field records persist in browser
   localStorage in this phase behind repository interfaces (`src/lib/store.ts`);
   the PostGIS backend (`db/schema.sql`) and server-enforced authentication
-  are the next batch. The prototype's workflow and scientific safeguards are
+  are the next batch. The GIS map now includes sourced wilaya borders (58)
+  and El Oued commune polygons (22) with a 2012–2024 literature-status year
+  slider (OCHA COD-AB via HDX, CC BY-IGO — see
+  [docs/BOUNDARIES.md](docs/BOUNDARIES.md)); borders are orientation only,
+  never evidence of presence or absence. The prototype's workflow and scientific safeguards are
   the specification; its code was not copied here.
 
 ## Modules
@@ -96,6 +100,7 @@ analysis, decision support, testing/deployment. See
 
 ```
 src/    Next.js app (App Router), components, lib (evidence rules, i18n, store)
+public/ Static assets, incl. geo/ boundary GeoJSON (see docs/BOUNDARIES.md)
 docs/   Architecture, database design, roadmap, literature evidence, research questions
 db/     PostgreSQL/PostGIS schema (schema.sql)
 data/   Literature-derived datasets (CSV) with provenance and precision flags
