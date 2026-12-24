@@ -26,8 +26,10 @@ including empty-data, permission and phone-width cases.
 - [x] Prototype: wilaya borders (58, OCHA/HDX), El Oued commune polygons (22)
       with 2012–2024 year slider, literature points, markets layer,
       surveillance-priority tiers, GeoJSON export
-- [~] Production Leaflet map scaffolded (literature/farm layers, markets
-      list); wilaya/commune border polygons are a follow-up
+- [x] Production Leaflet map: literature/farm layers, markets list, wilaya
+      borders (58) and El Oued commune polygons (22) with 2012–2024
+      literature-status year slider, sourced OCHA COD-AB via HDX (CC BY-IGO),
+      simplified with shared edges (docs/BOUNDARIES.md)
 - [ ] Filters (date, evidence, commune), farm history, permitted-data export
 
 ## Phase 4 — Scientific analysis

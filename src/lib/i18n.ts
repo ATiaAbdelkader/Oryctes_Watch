@@ -20,6 +20,17 @@ const en = {
   publicAggregates: "Public view: aggregated statistics and literature summaries only. Farm-level records are withheld.",
   insufficientRisk: "Insufficient verified data for a reliable risk prediction.",
   save: "Save", search: "Search", archive: "Archive", archived: "Archived",
+  wilayaBorders: "Wilaya borders (58)", elOuedCommunes: "El Oued communes",
+  literaturePoints: "Literature points", farmPoints: "Farm points", marketsList: "Markets list",
+  year: "Year", play: "Play", pause: "Pause",
+  communeStatus: "Commune literature status", recorded: "Recorded in literature",
+  severe: "Severe (May 2024)", low: "Low (May 2024)", historical: "Historical — not infested in May 2024",
+  notInfestedPublished: "Not infested as published (May 2024) — not pest-free",
+  noInformation: "No information — not pest-free",
+  bordersOrientation: "Borders are orientation only — never evidence of presence or absence.",
+  firstRecord: "First record", severityMay2024: "May 2024 class", source: "Source",
+  verificationPending: "Verification pending — check against original",
+  recordedCount: "communes recorded", clickCommune: "Click a commune for its literature record.",
 };
 export type Dict = typeof en;
 const fr: Dict = {
@@ -37,6 +48,17 @@ const fr: Dict = {
   publicAggregates: "Vue publique : statistiques agrégées et synthèses bibliographiques uniquement.",
   insufficientRisk: "Données vérifiées insuffisantes pour une prédiction de risque fiable.",
   save: "Enregistrer", search: "Rechercher", archive: "Archiver", archived: "Archivé",
+  wilayaBorders: "Limites des wilayas (58)", elOuedCommunes: "Communes d'El Oued",
+  literaturePoints: "Points bibliographiques", farmPoints: "Points des exploitations", marketsList: "Liste des marchés",
+  year: "Année", play: "Lecture", pause: "Pause",
+  communeStatus: "Statut bibliographique des communes", recorded: "Signalée dans la littérature",
+  severe: "Sévère (mai 2024)", low: "Faible (mai 2024)", historical: "Historique — non infestée en mai 2024",
+  notInfestedPublished: "Non infestée selon la source (mai 2024) — pas indemne",
+  noInformation: "Aucune information — pas indemne",
+  bordersOrientation: "Les limites servent uniquement d'orientation — jamais de preuve de présence ou d'absence.",
+  firstRecord: "Premier signalement", severityMay2024: "Classe mai 2024", source: "Source",
+  verificationPending: "Vérification en attente — contrôler sur l'original",
+  recordedCount: "communes signalées", clickCommune: "Cliquez sur une commune pour son historique bibliographique.",
 };
 const ar: Dict = {
   dashboard: "لوحة القيادة", map: "خريطة نظم المعلومات الجغرافية", farms: "سجل المزارع", survey: "المسح الميداني",
@@ -53,5 +75,16 @@ const ar: Dict = {
   publicAggregates: "العرض العام: إحصائيات مجمعة وملخصات منشورة فقط.",
   insufficientRisk: "بيانات موثقة غير كافية للتنبؤ الموثوق بالمخاطر.",
   save: "حفظ", search: "بحث", archive: "أرشفة", archived: "مؤرشف",
+  wilayaBorders: "حدود الولايات (58)", elOuedCommunes: "بلديات الوادي",
+  literaturePoints: "نقاط الأدبيات", farmPoints: "نقاط المزارع", marketsList: "قائمة الأسواق",
+  year: "السنة", play: "تشغيل", pause: "إيقاف",
+  communeStatus: "حالة البلديات في الأدبيات", recorded: "مسجلة في الأدبيات",
+  severe: "شديدة (مايو 2024)", low: "منخفضة (مايو 2024)", historical: "تاريخية — غير مصابة في مايو 2024",
+  notInfestedPublished: "غير مصابة كما نُشر (مايو 2024) — ليست خالية من الآفة",
+  noInformation: "لا معلومات — ليست خالية من الآفة",
+  bordersOrientation: "الحدود للتوجيه فقط — وليست أبدًا دليلًا على الوجود أو الغياب.",
+  firstRecord: "أول تسجيل", severityMay2024: "تصنيف مايو 2024", source: "المصدر",
+  verificationPending: "التحقق معلّق — يُراجع على الأصل",
+  recordedCount: "بلدية مسجلة", clickCommune: "انقر على بلدية لعرض سجلها في الأدبيات.",
 };
 export const DICT: Record<Lang, Dict> = { en, fr, ar };
