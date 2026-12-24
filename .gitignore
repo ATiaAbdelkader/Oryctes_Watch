@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Next.js / build output
+.next/
+out/
+build/
+dist/
+.turbo/
+
+# Environment and secrets — never commit real values
+.env
+.env.*
+!.env.example
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.sql.gz
+data/local/
+
+# Field photographs and uploads (store in secure object storage, not git)
+uploads/
+photos/
+*.jpg
+*.jpeg
+*.png
+*.heic
+*.webp
+
+# Logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
