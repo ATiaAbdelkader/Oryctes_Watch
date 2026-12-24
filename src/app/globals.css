@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+:root { --deep-green: #0b2e2a; --navy: #10243e; --sand: #f6f1e7; }
+body { background: var(--sand); }
+.leaflet-container { font: inherit; z-index: 0; }
+.ow-marker {
+  display: flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 9999px; border: 2px solid #fff;
+  font-size: 12px; font-weight: 700; color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .4);
+}
+.ow-marker-lit { background: #10243e; }
+.ow-marker-farm { background: #047857; }

@@ -42,3 +42,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.swp
+
+# Next.js generated types
+next-env.d.ts
+*.tsbuildinfo

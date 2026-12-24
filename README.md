@@ -29,10 +29,13 @@ static dashboard.
   risk/spatial analysis, recommendations, CSV/GeoJSON exports, and an
   English/French/Arabic interface with RTL support. The prototype starts with
   an empty field database by design.
-- **Production repository: starting here.** This repo is the foundation for the
-  production build (Next.js + PostgreSQL/PostGIS) with secure role-based
-  authentication for multiple field users. The prototype's workflow and
-  scientific safeguards are the specification; its code is not copied here.
+- **Production app: Phase-1 scaffold built.** Next.js App Router + React +
+  TypeScript + Tailwind + Leaflet, with all ten modules, EN/FR/AR + RTL,
+  evidence-rule enforcement and tests. Field records persist in browser
+  localStorage in this phase behind repository interfaces (`src/lib/store.ts`);
+  the PostGIS backend (`db/schema.sql`) and server-enforced authentication
+  are the next batch. The prototype's workflow and scientific safeguards are
+  the specification; its code was not copied here.
 
 ## Modules
 
@@ -92,16 +95,30 @@ analysis, decision support, testing/deployment. See
 ## Repository layout
 
 ```
+src/    Next.js app (App Router), components, lib (evidence rules, i18n, store)
 docs/   Architecture, database design, roadmap, literature evidence, research questions
 db/     PostgreSQL/PostGIS schema (schema.sql)
 data/   Literature-derived datasets (CSV) with provenance and precision flags
 ```
 
-## Running later
+## Running
 
-The production app is not scaffolded yet. When it is, this section will carry
-exact setup steps. Environment variables will be documented in an
-`.env.example` listing variable names only — real secrets never enter git.
+Requires Node.js 20+ (verified on Node 24, npm 10).
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # evidence-rule unit tests (vitest)
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint
+npm run build      # production build
+npm start          # serve the production build
+```
+
+No environment variables are required for the scaffold phase. Future backend
+variables are listed by name only in `.env.example` — real secrets never
+enter git. Literature pages read `data/*.csv` server-side at build/request
+time, so the app and the published datasets cannot drift apart.
 
 ## Contributing
 
