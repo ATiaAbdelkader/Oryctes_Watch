@@ -6,12 +6,24 @@ import { useFieldData } from "@/lib/store";
 import type { LiteratureData } from "@/lib/types";
 
 export default function DashboardClient({ literature }: { literature: LiteratureData }) {
-  const { t, role } = useApp();
-  const { farms, visits, loaded } = useFieldData();
+  const { t, role, backend } = useApp();
+  const { farms, visits, loaded, aggregates, error } = useFieldData();
   const active = farms.filter((f) => !f.archived);
   const surveyed = new Set(visits.map((v) => v.farmId)).size;
   const byStatus = (s: string) => visits.filter((v) => v.currentStatus === s).length;
   const confirmedFarms = new Set(visits.filter((v) => v.currentStatus === "confirmed").map((v) => v.farmId)).size;
+  // Backend + public: counts come from the aggregate view only (no farm rows).
+  const agg = backend && role === "public" ? aggregates : null;
+  const stat = {
+    farms: agg ? agg.farmsRegistered : active.length,
+    surveyed: agg ? agg.farmsSurveyed : surveyed,
+    visits: agg ? agg.fieldVisits : visits.length,
+    palms: agg ? agg.palmsInspected : visits.reduce((n, v) => n + v.palmsInspected, 0),
+    confirmedFarms: agg ? agg.confirmedFarms : confirmedFarms,
+    suspected: agg ? agg.suspectedVisits : byStatus("suspected"),
+    notDetected: agg ? agg.notDetectedVisits : byStatus("not_detected"),
+    uncertain: agg ? agg.uncertainVisits : byStatus("uncertain"),
+  };
   const gpsPoints = literature.detectionSites.filter((r) => r.latitude && r.longitude).length;
   const everConfirmed = literature.communes.filter((c) => c.record_status === "verified" || c.record_status === "historical").length;
   const latest = [...visits].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -24,17 +36,18 @@ export default function DashboardClient({ literature }: { literature: Literature
       </PageTitle>
       {role === "public" && <Card className="mb-4"><p className="text-sm">{t.publicAggregates}</p></Card>}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <StatCard label={t.farmsRegistered} value={active.length} />
-        <StatCard label={t.farmsSurveyed} value={surveyed} />
-        <StatCard label={t.fieldVisits} value={visits.length} />
-        <StatCard label={t.palmsInspected} value={visits.reduce((n, v) => n + v.palmsInspected, 0)} />
-        <StatCard label={t.confirmedFarms} value={confirmedFarms} />
-        <StatCard label={t.suspected} value={byStatus("suspected")} />
-        <StatCard label={t.notDetected} value={byStatus("not_detected")} hint="Never “pest-free”" />
-        <StatCard label={t.uncertain} value={byStatus("uncertain")} />
+        <StatCard label={t.farmsRegistered} value={stat.farms} />
+        <StatCard label={t.farmsSurveyed} value={stat.surveyed} />
+        <StatCard label={t.fieldVisits} value={stat.visits} />
+        <StatCard label={t.palmsInspected} value={stat.palms} />
+        <StatCard label={t.confirmedFarms} value={stat.confirmedFarms} />
+        <StatCard label={t.suspected} value={stat.suspected} />
+        <StatCard label={t.notDetected} value={stat.notDetected} hint="Never “pest-free”" />
+        <StatCard label={t.uncertain} value={stat.uncertain} />
       </div>
 
-      {loaded && visits.length === 0 && (
+      {error && <Card className="mb-4"><p className="text-sm font-medium text-red-700" role="alert">{error}</p></Card>}
+      {loaded && stat.visits === 0 && (
         <Card className="mt-4 border-dashed">
           <p className="font-semibold">No records yet</p>
           <p className="mt-1 text-sm text-slate-600">{t.noRecords}</p>

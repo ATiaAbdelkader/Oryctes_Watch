@@ -4,6 +4,7 @@ import { useApp } from "@/components/AppShell";
 import { Card, Field, PageTitle, PublicGate, StatusBadge, inputCls } from "@/components/ui";
 import { checkConfirmation } from "@/lib/evidence";
 import { uid, useFieldData } from "@/lib/store";
+import { canVerify } from "@/lib/permissions";
 import type { EvidenceStatus } from "@/lib/types";
 
 const METHODS = [
@@ -14,8 +15,8 @@ const METHODS = [
 ] as const;
 
 export default function VerificationPage() {
-  const { t, role } = useApp();
-  const { farms, visits, setVisits, loaded } = useFieldData();
+  const { t, role, backend, userId, email, displayName } = useApp();
+  const { farms, visits, addVerification, loaded } = useFieldData();
   const [selected, setSelected] = useState("");
   const [verifier, setVerifier] = useState("");
   const [method, setMethod] = useState("");
@@ -27,24 +28,28 @@ export default function VerificationPage() {
   if (role === "public") return <><PageTitle title={t.verification} /><PublicGate /></>;
   const visit = visits.find((v) => v.id === selected);
   const farmCode = (id: string) => farms.find((f) => f.id === id)?.code ?? id;
-  const canReview = role === "admin" || role === "reviewer";
+  const canReview = canVerify(role, { userId, submittedBy: visit?.createdBy });
+  const verifierName = backend ? (displayName || email || "") : verifier;
 
-  const apply = () => {
+  const apply = async () => {
     if (!visit) return setMessage("Select a visit first.");
-    if (!canReview) return setMessage("Only admin/reviewer roles can verify (enforced server-side in production).");
+    if (!canReview) return setMessage("Only admin/reviewer can verify, and nobody verifies their own submission (enforced by database policies).");
     if (result === "confirmed") {
-      const check = checkConfirmation(visit, { verifier, method, confidence, basis });
+      const check = checkConfirmation(visit, { verifier: verifierName, method, confidence, basis });
       if (!check.ok) return setMessage(`Confirmation blocked: ${check.reasons.join(" ")}`);
-    } else if (!verifier.trim() || !basis.trim()) {
+    } else if (!verifierName.trim() || !basis.trim()) {
       return setMessage("Verifier and written basis are required for every verification decision.");
     }
     const record = {
-      id: uid(), verifier: verifier.trim(), date: new Date().toISOString().slice(0, 10),
+      id: uid(), verifier: verifierName.trim(), date: new Date().toISOString().slice(0, 10),
       result, method: method as never, confidence: confidence as never, basis: basis.trim(),
     };
-    setVisits(visits.map((v) => v.id === visit.id
-      ? { ...v, currentStatus: result, verifications: [...v.verifications, record] } : v));
-    setMessage(`Visit ${farmCode(visit.farmId)} ${visit.date} is now ${result.replace("_", " ")}. Original submission and history are preserved.`);
+    try {
+      await addVerification(visit, record);
+      setMessage(`Visit ${farmCode(visit.farmId)} ${visit.date} is now ${result.replace("_", " ")}. Original submission and history are preserved.`);
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Saving verification failed.");
+    }
   };
 
   return (
@@ -75,7 +80,9 @@ export default function VerificationPage() {
       {visits.length > 0 && (
         <Card className="mt-4">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Verifier *"><input className={inputCls} value={verifier} onChange={(e) => setVerifier(e.target.value)} /></Field>
+            <Field label="Verifier *">{backend
+              ? <input className={inputCls} value={verifierName} readOnly aria-readonly="true" />
+              : <input className={inputCls} value={verifier} onChange={(e) => setVerifier(e.target.value)} />}</Field>
             <Field label="Result">
               <select className={inputCls} value={result} onChange={(e) => setResult(e.target.value as EvidenceStatus)}>
                 <option value="confirmed">Confirmed</option><option value="suspected">Suspected</option>

@@ -9,17 +9,23 @@ including empty-data, permission and phone-width cases.
 - [x] Inspect context: no prior production repo; prototype validated the workflow
 - [x] Architecture and database schema (this snapshot)
 - [x] Scaffold Next.js app with lint/typecheck/test scripts (CI workflow pending)
-- [ ] Authentication and five roles, server-enforced
+- [~] Authentication and five roles, server-enforced: Supabase Auth +
+      profiles.role + RLS + route guard implemented; activation pending
+      (create Supabase project, run migration, set Vercel env vars —
+      docs/SUPABASE-SETUP.md). Demo mode until then
 - [x] Navigation shell, dashboard with honest empty states, EN/FR/AR + RTL
 
 ## Phase 2 — Field data
 - [x] Prototype: farm registry, survey forms, evidence rules, photo upload,
       offline queue, CSV import/export
-- [~] Farm registry and field survey scaffolded (incl. offshoot/manure/
-      planting-material origin questions); localStorage until PostGIS API lands
+- [~] Farm registry and field survey (incl. offshoot/manure/
+      planting-material origin questions) on async repository interfaces:
+      Supabase/PostGIS when configured, localStorage demo otherwise
 - [~] Evidence verification with identification-method requirement
-      scaffolded and unit-tested; server enforcement with the API batch
-- [ ] Secure photo storage; offline sync with idempotent submissions
+      unit-tested and enforced by database triggers/RLS in the migration;
+      live enforcement test pending backend activation
+- [~] Secure photo storage implemented (private bucket, signed URLs,
+      role policies); offline sync with idempotent submissions still pending
 - [ ] CSV import/export with provenance columns
 
 ## Phase 3 — GIS
@@ -47,7 +53,8 @@ including empty-data, permission and phone-width cases.
       public aggregates-only boundary, multilingual interface
 - [ ] Production recommendations engine with per-action reasons and timing
 - [ ] Reporting centre (farm/visit/commune/spatial/risk; CSV/GeoJSON; PDF print)
-- [ ] Public/private visibility controls audited end to end
+- [~] Public/private boundary implemented in RLS (anon = aggregate views
+      only); end-to-end audit pending backend activation
 
 ## Phase 6 — Testing and deployment
 - [ ] Workflow tests: register farm → visit → verification → dashboard/map
@@ -55,7 +62,9 @@ including empty-data, permission and phone-width cases.
       confirmed; public viewer cannot reach farm-level data
 - [ ] Mobile usability on a low-end Android phone; tables without sideways scroll
 - [ ] Database relationship and migration tests; calculation verification
-- [ ] Deployment documentation and production release
+- [~] Deployment live on Vercel (demo mode); backend activation guide
+      written (docs/SUPABASE-SETUP.md); production release with real
+      accounts pending activation
 
 ## Documentary milestones (parallel, research-side)
 - [ ] Obtain INPV 2012–2014 first-record dossier and DSA El Oued commune

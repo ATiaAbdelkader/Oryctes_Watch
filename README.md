@@ -29,12 +29,18 @@ static dashboard.
   risk/spatial analysis, recommendations, CSV/GeoJSON exports, and an
   English/French/Arabic interface with RTL support. The prototype starts with
   an empty field database by design.
-- **Production app: Phase-1 scaffold built.** Next.js App Router + React +
-  TypeScript + Tailwind + Leaflet, with all ten modules, EN/FR/AR + RTL,
-  evidence-rule enforcement and tests. Field records persist in browser
-  localStorage in this phase behind repository interfaces (`src/lib/store.ts`);
-  the PostGIS backend (`db/schema.sql`) and server-enforced authentication
-  are the next batch. The GIS map now includes sourced wilaya borders (58)
+- **Production app: scaffold + borders live; backend code ready, activation
+  pending.** Next.js App Router + React + TypeScript + Tailwind + Leaflet,
+  with all modules, EN/FR/AR + RTL, evidence-rule enforcement and tests,
+  deployed on Vercel. The Supabase backend batch is implemented —
+  PostgreSQL + PostGIS + Auth (email/password + magic link) + private photo
+  storage + Row Level Security (`supabase/migrations/`,
+  `docs/SUPABASE-SETUP.md`) — but no Supabase project is connected yet, so
+  the live app runs in clearly-labelled **local demo mode** (browser
+  localStorage, role-switcher preview) until the two public env vars in
+  `.env.example` are set in Vercel. It then switches to real login
+  automatically; invite-only accounts, no guest sign-in, no self-claimed
+  admin, public visitors get aggregate counts only. The GIS map now includes sourced wilaya borders (58)
   and El Oued commune polygons (22) with a 2012–2024 literature-status year
   slider (OCHA COD-AB via HDX, CC BY-IGO — see
   [docs/BOUNDARIES.md](docs/BOUNDARIES.md)); borders are orientation only,
@@ -82,12 +88,16 @@ in the interface:
 ## Technology (production)
 
 - **Frontend:** Next.js / React / TypeScript, responsive, EN/FR/AR with RTL
-- **Database:** PostgreSQL with PostGIS (QGIS-compatible, WGS84)
+- **Database:** Supabase PostgreSQL with PostGIS (QGIS-compatible, WGS84),
+  chosen because one managed service provides the spatial database, auth,
+  private photo storage and row-level security on a free tier that fits the
+  Vercel deployment
 - **Map:** Leaflet, with sourced boundary datasets and attribution
-- **Authentication:** secure role-based access — admin, researcher, field
-  technician, reviewer, public (aggregates only)
-- **Storage:** secure photo storage linked to farm and visit records
-- **Deployment:** Vercel (frontend) with a managed PostgreSQL/PostGIS backend
+- **Authentication:** Supabase Auth, invite-only — admin, researcher, field
+  technician, reviewer; public (no account) sees aggregates only
+- **Storage:** private Supabase bucket `evidence-photos`, signed URLs,
+  linked to farm and visit records
+- **Deployment:** Vercel (frontend) + Supabase (database/auth/storage)
 - **Export:** CSV, GeoJSON; PDF reports via print
 
 ## Roadmap
@@ -99,10 +109,13 @@ analysis, decision support, testing/deployment. See
 ## Repository layout
 
 ```
-src/    Next.js app (App Router), components, lib (evidence rules, i18n, store)
+src/    Next.js app (App Router), components, lib (evidence rules, permissions,
+        i18n, store, supabase clients/repositories), proxy.ts (session + route guard)
 public/ Static assets, incl. geo/ boundary GeoJSON (see docs/BOUNDARIES.md)
-docs/   Architecture, database design, roadmap, literature evidence, research questions
-db/     PostgreSQL/PostGIS schema (schema.sql)
+docs/   Architecture, database design, roadmap, literature evidence, research
+        questions, SUPABASE-SETUP.md (backend activation guide)
+supabase/ Backend migration SQL (tables, triggers, RLS, aggregate views, bucket)
+db/     Original PostgreSQL/PostGIS schema design (schema.sql)
 data/   Literature-derived datasets (CSV) with provenance and precision flags
 ```
 
@@ -120,9 +133,12 @@ npm run build      # production build
 npm start          # serve the production build
 ```
 
-No environment variables are required for the scaffold phase. Future backend
-variables are listed by name only in `.env.example` — real secrets never
-enter git. Literature pages read `data/*.csv` server-side at build/request
+No environment variables are required: without them the app runs in local
+demo mode. To activate the real backend, follow `docs/SUPABASE-SETUP.md`
+(create the Supabase project, run the migration, make yourself admin by
+SQL, set `NEXT_PUBLIC_SUPABASE_URL` + `NEXT_PUBLIC_SUPABASE_ANON_KEY` in
+Vercel, redeploy). Variable names only in `.env.example` — real secrets
+never enter git, and the Supabase `service_role` key is never used. Literature pages read `data/*.csv` server-side at build/request
 time, so the app and the published datasets cannot drift apart.
 
 ## Contributing

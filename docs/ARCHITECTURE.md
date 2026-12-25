@@ -10,11 +10,11 @@ users.
 | Layer | Choice | Why |
 |---|---|---|
 | Frontend | Next.js / React / TypeScript | Existing project experience; responsive field forms; EN/FR/AR + RTL |
-| Database | PostgreSQL + PostGIS | Relational integrity, spatial queries, QGIS-compatible WGS84 GeoJSON |
+| Database | Supabase PostgreSQL + PostGIS | Relational integrity, spatial queries, QGIS-compatible WGS84 GeoJSON; one managed service also provides auth, storage and RLS on a free tier |
 | Map | Leaflet | Layer control, markers, polygons, filters |
-| Auth | Secure role-based authentication | Five roles, server-enforced (below) |
-| Photo storage | Secure object storage | Evidence photos linked to farm + visit, never in git |
-| Deployment | Vercel + managed Postgres | Simple operations for a research team |
+| Auth | Supabase Auth (invite-only) | Email/password + magic link; role in `profiles.role`, enforced by RLS; no guest sign-in, no self-claimed admin |
+| Photo storage | Private Supabase bucket `evidence-photos` | Signed URLs, role policies; linked to farm + visit, never in git |
+| Deployment | Vercel + Supabase | Simple operations for a research team; demo mode until env vars are set (docs/SUPABASE-SETUP.md) |
 
 ## Modules
 
@@ -44,7 +44,13 @@ users.
 ## Roles and permissions
 
 Enforced on the server from verified identity — never from a client-side or
-stored switch alone.
+stored switch alone. Implementation: Supabase Auth session (refreshed in
+`src/proxy.ts`, which also redirects public visitors away from farm-level
+modules), `profiles.role`, and Postgres Row Level Security policies plus
+evidence-rule triggers in `supabase/migrations/`. The role switcher exists
+only in local demo mode (no Supabase env vars) and is labelled as a preview.
+New accounts start with no role (public view) until an admin assigns one;
+the first admin is created by SQL.
 
 | Capability | Admin | Researcher | Field technician | Reviewer | Public |
 |---|:---:|:---:|:---:|:---:|:---:|
