@@ -1,6 +1,14 @@
 # Database design
 
-PostgreSQL with PostGIS. Full DDL: [`db/schema.sql`](../db/schema.sql).
+PostgreSQL with PostGIS, hosted on Supabase. Deployable DDL (tables,
+evidence triggers, Row Level Security, public aggregate views, private
+photo bucket): [`supabase/migrations/`](../supabase/migrations/) — activation
+steps in [`SUPABASE-SETUP.md`](SUPABASE-SETUP.md). The original design DDL
+remains at [`db/schema.sql`](../db/schema.sql); literature/risk/market tables
+stay CSV/app-side for now so published records are never duplicated into
+field statistics. In the Supabase schema `users` becomes `profiles`
+(role nullable until admin-assigned) and anon can read only
+`public_field_aggregates` / `public_commune_aggregates`.
 All geometries are WGS84 (`geometry(..., 4326)`) for QGIS-compatible exchange.
 
 ## Tables

@@ -5,11 +5,12 @@ import { useApp } from "@/components/AppShell";
 import { Card, Field, PageTitle, PublicGate, SeasonStrip, StatusBadge, inputCls } from "@/components/ui";
 import { deriveSubmittedStatus } from "@/lib/evidence";
 import { uid, useFieldData } from "@/lib/store";
+import { canCreateFieldData } from "@/lib/permissions";
 import type { PestEvidence, Visit } from "@/lib/types";
 
 export default function SurveyPage() {
-  const { t, role } = useApp();
-  const { farms, visits, setVisits } = useFieldData();
+  const { t, role, backend } = useApp();
+  const { farms, createVisit } = useFieldData();
   const active = farms.filter((f) => !f.archived);
   const [farmId, setFarmId] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
@@ -20,14 +21,15 @@ export default function SurveyPage() {
   const [eco, setEco] = useState({ irrigation: "", soil: "", moisture: "", maintenance: "", sanitation: "", offshootOrigin: "", plantingSource: "", manureOrigin: "" });
   const [flags, setFlags] = useState({ manure: false, residues: false, decomposing: false });
   const [evidence, setEvidence] = useState<PestEvidence>({ adult: false, larva: false, pupa: false, galleries: false, characteristicDamage: false, farmerReport: false });
-  const [photos, setPhotos] = useState<{ name: string; url: string }[]>([]);
+  const [photos, setPhotos] = useState<{ name: string; url: string; file: File }[]>([]);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
 
   const derived = useMemo(() => deriveSubmittedStatus(evidence, Number(palms) || 0), [evidence, palms]);
   if (role === "public") return <><PageTitle title={t.survey} /><PublicGate /></>;
+  if (!canCreateFieldData(role)) return <><PageTitle title={t.survey} /><Card><p className="text-sm">Reviewers verify evidence; they do not submit visits. Open Verification instead.</p></Card></>;
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!farmId) return setError("Select a registered farm first.");
     if (!observer.trim()) return setError("Observer is required (provenance).");
@@ -43,9 +45,13 @@ export default function SurveyPage() {
       evidence, photoNames: photos.map((p) => p.name),
       submittedStatus: derived, currentStatus: derived, verifications: [],
     };
-    setVisits([...visits, visit]);
-    setSaved(`Visit saved as ${derived.replace("_", " ")}. Submission can never be confirmed — a reviewer must verify it.`);
-    setError("");
+    try {
+      await createVisit(visit, photos.map((p) => p.file));
+      setSaved(`Visit saved as ${derived.replace("_", " ")}. Submission can never be confirmed — a reviewer must verify it.`);
+      setError(""); setPhotos([]);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Saving visit failed.");
+    }
   };
 
   const check = (label: string, key: keyof PestEvidence) => (
@@ -102,7 +108,7 @@ export default function SurveyPage() {
           </fieldset>
           <Field label="Photographic evidence">
             <input type="file" accept="image/*" multiple className={inputCls}
-              onChange={(e) => setPhotos(Array.from(e.target.files ?? []).map((f) => ({ name: f.name, url: URL.createObjectURL(f) })))} />
+              onChange={(e) => setPhotos(Array.from(e.target.files ?? []).map((f) => ({ name: f.name, url: URL.createObjectURL(f), file: f })))} />
           </Field>
           {photos.length > 0 && (
             <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-3">
@@ -110,7 +116,7 @@ export default function SurveyPage() {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={p.url} src={p.url} alt={p.name} className="h-20 w-20 rounded-lg object-cover" />
               ))}
-              <p className="w-full text-xs text-slate-500">Scaffold: preview + file names only. Production stores photos in secure object storage linked to farm + visit.</p>
+              <p className="w-full text-xs text-slate-500">{backend ? "Photos upload to private storage linked to this visit; only authorised roles can open them (signed URLs)." : "Demo mode: preview + file names only, nothing leaves this browser."}</p>
             </div>
           )}
           <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">

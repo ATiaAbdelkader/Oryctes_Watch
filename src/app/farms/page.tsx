@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useApp } from "@/components/AppShell";
 import { Card, Field, PageTitle, PublicGate, inputCls } from "@/components/ui";
 import { uid, useFieldData } from "@/lib/store";
+import { canCreateFieldData, canEditRecord } from "@/lib/permissions";
 import type { Farm } from "@/lib/types";
 
 const blank = {
@@ -12,8 +13,8 @@ const blank = {
 };
 
 export default function FarmsPage() {
-  const { t, role } = useApp();
-  const { farms, setFarms, loaded } = useFieldData();
+  const { t, role, backend, userId } = useApp();
+  const { farms, createFarm, updateFarm, loaded, error: loadError } = useFieldData();
   const [form, setForm] = useState(blank);
   const [query, setQuery] = useState("");
   const [error, setError] = useState("");
@@ -21,7 +22,7 @@ export default function FarmsPage() {
 
   if (role === "public") return <><PageTitle title={t.farms} /><PublicGate /></>;
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     const lat = form.latitude === "" ? null : Number(form.latitude);
     const lng = form.longitude === "" ? null : Number(form.longitude);
@@ -40,15 +41,18 @@ export default function FarmsPage() {
       plantingMaterialSource: form.plantingMaterialSource, manureOrigin: form.manureOrigin,
       registeredOn: new Date().toISOString().slice(0, 10), notes: form.notes, archived: false,
     };
-    setFarms([...farms, farm]); setForm(blank); setError("");
+    try { await createFarm(farm); setForm(blank); setError(""); }
+    catch (err) { setError(err instanceof Error ? err.message : "Saving farm failed."); }
   };
 
   const visible = farms.filter((f) => `${f.code} ${f.municipality} ${f.locality}`.toLowerCase().includes(query.toLowerCase()));
 
   return (
     <>
-      <PageTitle title={t.farms}><p>Anonymous codes only — no farmer names or contact details. Scaffold storage: this browser; production uses the PostGIS API.</p></PageTitle>
-      <Card className="mb-4">
+      <PageTitle title={t.farms}><p>Anonymous codes only — no farmer names or contact details. {backend ? "Saved to the research database; access follows your account role." : "Demo mode: saved in this browser only."}</p></PageTitle>
+      {loadError && <Card className="mb-4"><p className="text-sm font-medium text-red-700" role="alert">{loadError}</p></Card>}
+      {!canCreateFieldData(role) && <Card className="mb-4"><p className="text-sm">Your role can view farms but not register them.</p></Card>}
+      {canCreateFieldData(role) && (<Card className="mb-4">
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Field label="Farm code *"><input className={inputCls} value={form.code} onChange={set("code")} placeholder="e.g. OW-TL-001" /></Field>
           <Field label="Municipality *"><input className={inputCls} value={form.municipality} onChange={set("municipality")} placeholder="e.g. Taleb Larbi" /></Field>
@@ -69,7 +73,7 @@ export default function FarmsPage() {
           <div className="flex items-end"><button className="rounded-lg bg-emerald-800 px-4 py-2 font-semibold text-white">{t.save}</button></div>
           {error && <p className="text-sm font-medium text-red-700 sm:col-span-2 lg:col-span-3" role="alert">{error}</p>}
         </form>
-      </Card>
+      </Card>)}
       <input className={`${inputCls} mb-3 max-w-sm`} placeholder={t.search} value={query} onChange={(e) => setQuery(e.target.value)} />
       {loaded && visible.length === 0 && <Card><p className="text-sm text-slate-600">{t.noRecords}</p></Card>}
       <div className="grid gap-3 md:grid-cols-2">
@@ -82,9 +86,13 @@ export default function FarmsPage() {
                 <p className="text-sm text-slate-600">{f.latitude != null ? `GPS ${f.latitude}, ${f.longitude}` : "No GPS recorded — listed, never plotted"}{f.palmCount != null ? ` · ${f.palmCount} palms` : ""}</p>
                 {(f.offshootOrigin || f.manureOrigin) && <p className="text-xs text-slate-500">Offshoot origin: {f.offshootOrigin || "—"} · Manure origin: {f.manureOrigin || "—"}</p>}
               </div>
-              <button className="rounded-lg border px-2 py-1 text-xs" onClick={() => setFarms(farms.map((x) => x.id === f.id ? { ...x, archived: !x.archived } : x))}>
+              {canEditRecord(role, { userId, createdBy: f.createdBy }) && (
+              <button className="rounded-lg border px-2 py-1 text-xs" onClick={async () => {
+                try { await updateFarm({ ...f, archived: !f.archived }); }
+                catch (err) { setError(err instanceof Error ? err.message : "Updating farm failed."); }
+              }}>
                 {f.archived ? "Restore" : t.archive}
-              </button>
+              </button>)}
             </div>
           </Card>
         ))}

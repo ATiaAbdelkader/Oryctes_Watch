@@ -31,6 +31,16 @@ const en = {
   firstRecord: "First record", severityMay2024: "May 2024 class", source: "Source",
   verificationPending: "Verification pending — check against original",
   recordedCount: "communes recorded", clickCommune: "Click a commune for its literature record.",
+  login: "Log in", logout: "Log out", email: "Email", password: "Password",
+  loginTitle: "Team login", loginIntro: "Accounts are invite-only. Public visitors see aggregated statistics and literature only — no account needed.",
+  signInPassword: "Sign in with password", sendMagicLink: "Email me a sign-in link",
+  magicLinkSent: "Check your email for the sign-in link.", orWord: "or",
+  demoMode: "Local demo mode — data stays in this browser. Backend login activates when Supabase is configured.",
+  backendMode: "Connected to the research database. Access is enforced by your account role.",
+  signedInAs: "Signed in as", pendingRole: "Your account has no role yet. Ask the admin to assign one — until then you see the public view.",
+  loginRequired: "Log in with a team account to open this module.",
+  roleAdmin: "Admin", roleResearcher: "Researcher", roleFieldTechnician: "Field technician",
+  roleReviewer: "Reviewer", rolePublic: "Public",
 };
 export type Dict = typeof en;
 const fr: Dict = {
@@ -59,6 +69,16 @@ const fr: Dict = {
   firstRecord: "Premier signalement", severityMay2024: "Classe mai 2024", source: "Source",
   verificationPending: "Vérification en attente — contrôler sur l'original",
   recordedCount: "communes signalées", clickCommune: "Cliquez sur une commune pour son historique bibliographique.",
+  login: "Se connecter", logout: "Se déconnecter", email: "E-mail", password: "Mot de passe",
+  loginTitle: "Connexion de l'équipe", loginIntro: "Comptes sur invitation uniquement. Les visiteurs publics voient les statistiques agrégées et la littérature — sans compte.",
+  signInPassword: "Se connecter avec le mot de passe", sendMagicLink: "M'envoyer un lien de connexion",
+  magicLinkSent: "Vérifiez votre e-mail pour le lien de connexion.", orWord: "ou",
+  demoMode: "Mode démo local — les données restent dans ce navigateur. La connexion réelle s'active quand Supabase est configuré.",
+  backendMode: "Connecté à la base de recherche. L'accès dépend du rôle de votre compte.",
+  signedInAs: "Connecté en tant que", pendingRole: "Votre compte n'a pas encore de rôle. Demandez à l'admin de vous en attribuer un — en attendant, vue publique.",
+  loginRequired: "Connectez-vous avec un compte de l'équipe pour ouvrir ce module.",
+  roleAdmin: "Admin", roleResearcher: "Chercheur", roleFieldTechnician: "Technicien de terrain",
+  roleReviewer: "Vérificateur", rolePublic: "Public",
 };
 const ar: Dict = {
   dashboard: "لوحة القيادة", map: "خريطة نظم المعلومات الجغرافية", farms: "سجل المزارع", survey: "المسح الميداني",
@@ -86,5 +106,15 @@ const ar: Dict = {
   firstRecord: "أول تسجيل", severityMay2024: "تصنيف مايو 2024", source: "المصدر",
   verificationPending: "التحقق معلّق — يُراجع على الأصل",
   recordedCount: "بلدية مسجلة", clickCommune: "انقر على بلدية لعرض سجلها في الأدبيات.",
+  login: "تسجيل الدخول", logout: "تسجيل الخروج", email: "البريد الإلكتروني", password: "كلمة المرور",
+  loginTitle: "دخول الفريق", loginIntro: "الحسابات بدعوة فقط. يرى الزوار العموميون الإحصائيات المجمعة والأدبيات فقط — دون حساب.",
+  signInPassword: "الدخول بكلمة المرور", sendMagicLink: "أرسل لي رابط دخول بالبريد",
+  magicLinkSent: "تحقق من بريدك للحصول على رابط الدخول.", orWord: "أو",
+  demoMode: "وضع تجريبي محلي — تبقى البيانات في هذا المتصفح. يُفعَّل الدخول الحقيقي عند إعداد Supabase.",
+  backendMode: "متصل بقاعدة بيانات البحث. يعتمد الوصول على دور حسابك.",
+  signedInAs: "مسجل الدخول باسم", pendingRole: "لا دور لحسابك بعد. اطلب من المسؤول تعيين دور — حتى ذلك الحين ترى العرض العام.",
+  loginRequired: "سجل الدخول بحساب فريق لفتح هذه الوحدة.",
+  roleAdmin: "مسؤول", roleResearcher: "باحث", roleFieldTechnician: "تقني ميداني",
+  roleReviewer: "مراجع", rolePublic: "عام",
 };
 export const DICT: Record<Lang, Dict> = { en, fr, ar };
